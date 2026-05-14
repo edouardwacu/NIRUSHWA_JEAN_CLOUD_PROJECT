@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saint Anne — Stock Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Variables ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f7f5f0;
+  --surface:#ffffff;
+  --surface2:#f0ede6;
+  --ink:#1a1812;
+  --ink2:#6b6458;
+  --ink3:#a09890;
+  --green:#2d6a4f;
+  --green-light:#d8ede3;
+  --green-mid:#52b788;
+  --gold:#c9933a;
+  --gold-light:#fdf3e0;
+  --red:#b5341a;
+  --red-light:#fbeae6;
+  --border:#e4e0d8;
+  --shadow:0 1px 3px rgba(26,24,18,.07), 0 4px 16px rgba(26,24,18,.06);
+  --shadow-lg:0 8px 32px rgba(26,24,18,.12);
+  --radius:12px;
+  --radius-sm:8px;
+}
+
+html{font-size:16px;scroll-behavior:smooth;}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.5;
+}
+
+/* ── AUTH SCREEN ── */
+#auth-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--green);
+  position:relative;
+  overflow:hidden;
+}
+#auth-screen::before{
+  content:'';
+  position:absolute;
+  top:-120px;right:-120px;
+  width:480px;height:480px;
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+  pointer-events:none;
+}
+#auth-screen::after{
+  content:'';
+  position:absolute;
+  bottom:-80px;left:-80px;
+  width:320px;height:320px;
+  border-radius:50%;
+  background:rgba(255,255,255,.04);
+  pointer-events:none;
+}
+.auth-card{
+  background:var(--surface);
+  border-radius:20px;
+  padding:2.5rem 2.25rem;
+  width:100%;
+  max-width:400px;
+  position:relative;
+  z-index:1;
+  box-shadow:var(--shadow-lg);
+}
+.auth-logo{
+  text-align:center;
+  margin-bottom:2rem;
+}
+.auth-logo-icon{
+  width:56px;height:56px;
+  background:var(--green);
+  border-radius:16px;
+  display:inline-flex;
+  align-items:center;justify-content:center;
+  margin-bottom:.75rem;
+}
+.auth-logo-icon svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;}
+.auth-logo h1{
+  font-family:'Instrument Serif',serif;
+  font-size:1.5rem;
+  color:var(--ink);
+  font-weight:400;
+}
+.auth-logo p{font-size:.82rem;color:var(--ink3);margin-top:.2rem;}
+
+.auth-tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:var(--surface2);
+  border-radius:var(--radius-sm);
+  padding:3px;
+  margin-bottom:1.5rem;
+}
+.auth-tab{
+  padding:.5rem;
+  text-align:center;
+  font-size:.85rem;
+  font-weight:500;
+  color:var(--ink2);
+  cursor:pointer;
+  border-radius:6px;
+  transition:all .2s;
+  border:none;
+  background:none;
+}
+.auth-tab.active{
+  background:var(--surface);
+  color:var(--green);
+  box-shadow:0 1px 4px rgba(0,0,0,.1);
+}
+
+.form-group{margin-bottom:1rem;}
+.form-group label{
+  display:block;
+  font-size:.78rem;
+  font-weight:500;
+  color:var(--ink2);
+  margin-bottom:.4rem;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+}
+.form-group input{
+  width:100%;
+  padding:.7rem 1rem;
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;
+  font-size:.95rem;
+  color:var(--ink);
+  background:var(--surface);
+  outline:none;
+  transition:border-color .2s;
+}
+.form-group input:focus{border-color:var(--green);}
+
+.btn{
+  display:inline-flex;
+  align-items:center;justify-content:center;
+  gap:.5rem;
+  padding:.72rem 1.4rem;
+  border-radius:var(--radius-sm);
+  font-family:'Outfit',sans-serif;
+  font-size:.9rem;
+  font-weight:500;
+  cursor:pointer;
+  border:none;
+  transition:all .2s;
+  text-decoration:none;
+}
+.btn-primary{background:var(--green);color:#fff;width:100%;}
+.btn-primary:hover{background:#235a40;transform:translateY(-1px);}
+.btn-sm{padding:.45rem .9rem;font-size:.82rem;}
+.btn-ghost{background:transparent;color:var(--ink2);border:1.5px solid var(--border);}
+.btn-ghost:hover{border-color:var(--green);color:var(--green);}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #f0c4bb;}
+.btn-danger:hover{background:#f5cfc8;}
+.btn-success{background:var(--green-light);color:var(--green);border:1px solid #b8dfc9;}
+.btn-success:hover{background:#c4e6d3;}
+
+.alert{
+  padding:.75rem 1rem;
+  border-radius:var(--radius-sm);
+  font-size:.85rem;
+  margin-bottom:1rem;
+  display:none;
+}
+.alert.show{display:block;}
+.alert-error{background:var(--red-light);color:var(--red);border:1px solid #f0c4bb;}
+.alert-success{background:var(--green-light);color:var(--green);border:1px solid #b8dfc9;}
+
+/* ── APP LAYOUT ── */
+#app{display:none;min-height:100vh;display:none;}
+#app.visible{display:flex;}
+
+.sidebar{
+  width:240px;
+  flex-shrink:0;
+  background:var(--ink);
+  display:flex;
+  flex-direction:column;
+  padding:1.5rem 1rem;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+}
+.sidebar-brand{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.75rem .75rem 1.5rem;
+  border-bottom:1px solid rgba(255,255,255,.08);
+  margin-bottom:1.25rem;
+}
+.sidebar-brand-icon{
+  width:36px;height:36px;
+  background:var(--green);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.sidebar-brand-icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;}
+.sidebar-brand-text{line-height:1.2;}
+.sidebar-brand-text strong{display:block;font-size:.9rem;color:#fff;font-weight:600;}
+.sidebar-brand-text span{font-size:.72rem;color:rgba(255,255,255,.45);}
+
+.nav-section{margin-bottom:1.5rem;}
+.nav-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);padding:.25rem .75rem;margin-bottom:.35rem;}
+.nav-item{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.6rem .75rem;
+  border-radius:var(--radius-sm);
+  color:rgba(255,255,255,.55);
+  cursor:pointer;
+  transition:all .2s;
+  font-size:.875rem;
+  font-weight:400;
+  border:none;background:none;width:100%;text-align:left;
+}
+.nav-item svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);}
+.nav-item.active{background:var(--green);color:#fff;}
+
+.sidebar-user{
+  margin-top:auto;
+  padding:.75rem;
+  border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:.75rem;
+}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:600;color:#fff;flex-shrink:0;
+}
+.user-info{flex:1;min-width:0;}
+.user-info strong{display:block;font-size:.8rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-info span{font-size:.7rem;color:rgba(255,255,255,.4);}
+.logout-btn{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.35);transition:color .2s;padding:.2rem;}
+.logout-btn:hover{color:var(--red);}
+.logout-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;}
+
+/* ── MAIN CONTENT ── */
+.main{flex:1;overflow-y:auto;min-width:0;}
+.page{display:none;padding:2rem;}
+.page.active{display:block;}
+
+.page-header{margin-bottom:2rem;}
+.page-header h2{
+  font-family:'Instrument Serif',serif;
+  font-size:1.75rem;font-weight:400;
+  color:var(--ink);
+}
+.page-header p{font-size:.875rem;color:var(--ink3);margin-top:.25rem;}
+
+/* ── DASHBOARD STATS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:1.25rem;
+  border:1px solid var(--border);
+  box-shadow:var(--shadow);
+}
+.stat-card-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:.5rem;}
+.stat-card-value{
+  font-family:'DM Mono',monospace;
+  font-size:1.75rem;font-weight:500;
+  color:var(--ink);line-height:1;
+}
+.stat-card-sub{font-size:.78rem;color:var(--ink3);margin-top:.4rem;}
+.stat-card.green .stat-card-value{color:var(--green);}
+.stat-card.gold .stat-card-value{color:var(--gold);}
+
+/* ── DATA TABLE ── */
+.table-wrap{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden;}
+.table-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.25rem;
+  border-bottom:1px solid var(--border);
+  gap:1rem;flex-wrap:wrap;
+}
+.table-toolbar h3{font-size:.95rem;font-weight:600;color:var(--ink);}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  padding:.7rem 1.25rem;
+  text-align:left;
+  font-size:.72rem;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:var(--ink3);
+  background:var(--surface2);
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--surface2);}
+tbody td{padding:.7rem 1.25rem;font-size:.875rem;color:var(--ink);}
+.mono{font-family:'DM Mono',monospace;font-size:.82rem;}
+.badge{
+  display:inline-block;
+  padding:.2rem .6rem;
+  border-radius:20px;
+  font-size:.72rem;
+  font-weight:500;
+}
+.badge-green{background:var(--green-light);color:var(--green);}
+.badge-gold{background:var(--gold-light);color:var(--gold);}
+.badge-red{background:var(--red-light);color:var(--red);}
+
+.empty-state{
+  text-align:center;padding:3rem;color:var(--ink3);
+}
+.empty-state svg{width:40px;height:40px;margin:0 auto .75rem;display:block;opacity:.35;stroke:currentColor;fill:none;stroke-width:1.5;}
+.empty-state p{font-size:.9rem;}
+
+/* ── MODAL ── */
+.modal-backdrop{
+  position:fixed;inset:0;
+  background:rgba(26,24,18,.5);
+  backdrop-filter:blur(4px);
+  z-index:100;
+  display:none;align-items:center;justify-content:center;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--surface);
+  border-radius:16px;
+  padding:2rem;
+  width:100%;max-width:460px;
+  box-shadow:var(--shadow-lg);
+  position:relative;
+  animation:modal-in .2s ease;
+}
+@keyframes modal-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.modal-header h3{font-family:'Instrument Serif',serif;font-size:1.25rem;font-weight:400;}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:1.2rem;line-height:1;}
+.modal-close:hover{color:var(--red);}
+.modal-actions{display:flex;gap:.75rem;justify-content:flex-end;margin-top:1.5rem;}
+
+/* ── REPORT ── */
+.report-filters{
+  display:flex;gap:1rem;align-items:flex-end;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.25rem;
+  margin-bottom:1.5rem;
+  flex-wrap:wrap;
+}
+.report-filters .form-group{margin-bottom:0;flex:1;min-width:140px;}
+.report-summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:1rem;
+  margin-bottom:1.5rem;
+}
+.report-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.25rem;
+}
+
+/* ── LOADING ── */
+.loading{
+  display:inline-block;width:16px;height:16px;
+  border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:spin .6s linear infinite;
+}
+.loading.dark{border-color:rgba(26,24,18,.15);border-top-color:var(--green);}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:999;
+  background:var(--ink);color:#fff;
+  padding:.75rem 1.25rem;
+  border-radius:var(--radius-sm);
+  font-size:.85rem;
+  transform:translateY(100px);
+  opacity:0;
+  transition:all .3s cubic-bezier(.34,1.56,.64,1);
+  max-width:300px;
+}
+#toast.show{transform:none;opacity:1;}
+#toast.toast-error{background:var(--red);}
+#toast.toast-success{background:var(--green);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .page{padding:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <h1>Saint Anne</h1>
+      <p>Ecole Primaire · Stock Management</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+    </div>
+
+    <div id="auth-alert" class="alert"></div>
+
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" onclick="login()">
+        <span id="login-btn-text">Sign In</span>
+      </button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" style="display:none;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-fullname" placeholder="Stock Chief Name">
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" placeholder="Choose username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Choose password">
+      </div>
+      <button class="btn btn-primary" onclick="register()">
+        <span id="reg-btn-text">Create Account</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <strong>Saint Anne</strong>
+        <span>Stock System</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <button class="nav-item active" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Inventory</div>
+      <button class="nav-item" onclick="navigate('products')">
+        <svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Products
+      </button>
+      <button class="nav-item" onclick="navigate('stockin')">
+        <svg viewBox="0 0 24 24"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0018 9h-1.26A8 8 0 103 16.29"/></svg>
+        Stock In
+      </button>
+      <button class="nav-item" onclick="navigate('stockout')">
+        <svg viewBox="0 0 24 24"><polyline points="8 7 12 3 16 7"/><line x1="12" y1="21" x2="12" y2="3"/><path d="M20.88 18.09A5 5 0 0018 9h-1.26A8 8 0 103 16.29"/></svg>
+        Stock Out
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Analytics</div>
+      <button class="nav-item" onclick="navigate('reports')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports
+      </button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-avatar">SC</div>
+      <div class="user-info">
+        <strong id="user-name">Stock Chief</strong>
+        <span>Kitchen Manager</span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">
+        <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Area -->
+  <main class="main">
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p>Stock overview for Ecole Primaire Sainte Anne</p>
+      </div>
+      <div class="stats-grid" id="dash-stats">
+        <div class="stat-card"><div class="stat-card-label">Total Products</div><div class="stat-card-value" id="stat-products">—</div></div>
+        <div class="stat-card green"><div class="stat-card-label">Stock-In Records</div><div class="stat-card-value" id="stat-stockin">—</div></div>
+        <div class="stat-card"><div class="stat-card-label">Stock-Out Records</div><div class="stat-card-value" id="stat-stockout">—</div></div>
+        <div class="stat-card gold"><div class="stat-card-label">This Month Spent</div><div class="stat-card-value" id="stat-spent">—</div><div class="stat-card-sub" id="stat-month"></div></div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <h3>Recent Stock Activity</h3>
+        </div>
+        <table>
+          <thead><tr><th>Product</th><th>Type</th><th>Date</th><th>Quantity</th><th>Amount</th></tr></thead>
+          <tbody id="recent-tbody"><tr><td colspan="5"><div class="empty-state"><span class="loading dark"></span></div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTS PAGE ── -->
+    <div id="page-products" class="page">
+      <div class="page-header">
+        <h2>Products</h2>
+        <p>Manage food products tracked in the system</p>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <h3>All Products</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('product')">+ Add Product</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Product Name</th><th>Added On</th><th>Actions</th></tr></thead>
+          <tbody id="products-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── STOCK IN PAGE ── -->
+    <div id="page-stockin" class="page">
+      <div class="page-header">
+        <h2>Stock In</h2>
+        <p>Record products bought and received</p>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <h3>Stock In Records</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('stockin')">+ Record Purchase</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Product</th><th>Date</th><th>Bought (kg)</th><th>Remaining (kg)</th><th>Used (kg)</th><th>Unit Price</th><th>Total</th><th>Actions</th></tr></thead>
+          <tbody id="stockin-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── STOCK OUT PAGE ── -->
+    <div id="page-stockout" class="page">
+      <div class="page-header">
+        <h2>Stock Out</h2>
+        <p>Record products used in the kitchen</p>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <h3>Stock Out Records</h3>
+          <button class="btn btn-primary btn-sm" onclick="openModal('stockout')">+ Record Usage</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Product</th><th>Date</th><th>Qty Used (kg)</th><th>Balance After</th><th>Actions</th></tr></thead>
+          <tbody id="stockout-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── REPORTS PAGE ── -->
+    <div id="page-reports" class="page">
+      <div class="page-header">
+        <h2>Reports</h2>
+        <p>Stock status and spending for any period</p>
+      </div>
+      <div class="report-filters">
+        <div class="form-group">
+          <label>From Date</label>
+          <input type="date" id="rep-from">
+        </div>
+        <div class="form-group">
+          <label>To Date</label>
+          <input type="date" id="rep-to">
+        </div>
+        <button class="btn btn-primary" onclick="generateReport()" style="width:auto;padding:.7rem 1.4rem;">
+          Generate Report
+        </button>
+      </div>
+
+      <div class="report-summary" id="report-summary" style="display:none;">
+        <div class="report-card">
+          <div class="stat-card-label">Period</div>
+          <div style="font-size:1rem;font-weight:500;color:var(--ink);margin-top:.3rem;" id="rep-period">—</div>
+        </div>
+        <div class="report-card">
+          <div class="stat-card-label">Total Amount Spent</div>
+          <div class="stat-card-value gold" style="color:var(--gold);" id="rep-total">—</div>
+        </div>
+      </div>
+
+      <div id="report-table-wrap" style="display:none;" class="table-wrap">
+        <div class="table-toolbar"><h3>Stock Status by Product</h3></div>
+        <table>
+          <thead><tr><th>Product</th><th>Qty In</th><th>Amount Spent</th><th>Qty Used</th><th>Balance</th><th>Status</th></tr></thead>
+          <tbody id="report-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ MODALS ══ -->
+
+<!-- Product Modal -->
+<div class="modal-backdrop" id="modal-product">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="product-modal-title">Add Product</h3>
+      <button class="modal-close" onclick="closeModal('product')">✕</button>
+    </div>
+    <input type="hidden" id="product-edit-id">
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" id="product-name-input" placeholder="e.g. Potatoes, Rice...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('product')">Cancel</button>
+      <button class="btn btn-primary btn-sm" style="width:auto;" onclick="saveProduct()">Save Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock In Modal -->
+<div class="modal-backdrop" id="modal-stockin">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="stockin-modal-title">Record Purchase</h3>
+      <button class="modal-close" onclick="closeModal('stockin')">✕</button>
+    </div>
+    <input type="hidden" id="stockin-edit-id">
+    <div class="form-group">
+      <label>Product</label>
+      <select id="stockin-product" style="width:100%;padding:.7rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:.95rem;background:var(--surface);color:var(--ink);outline:none;">
+        <option value="">Select product...</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="stockin-date">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="form-group">
+        <label>Quantity (kg)</label>
+        <input type="number" id="stockin-qty" placeholder="0" min="0" step="0.01" oninput="calcTotal()">
+      </div>
+      <div class="form-group">
+        <label>Unit Price (RWF)</label>
+        <input type="number" id="stockin-price" placeholder="0" min="0" step="1" oninput="calcTotal()">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Total Price (RWF)</label>
+      <input type="text" id="stockin-total" placeholder="Auto-calculated" readonly style="background:var(--surface2);cursor:default;">
+    </div>
+    <!-- Hint shown when editing a partially consumed batch -->
+    <div id="stockin-used-hint" style="display:none;background:var(--gold-light);color:var(--gold);border:1px solid #e8c97a;border-radius:var(--radius-sm);padding:.6rem 1rem;font-size:.83rem;margin-bottom:1rem;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('stockin')">Cancel</button>
+      <button class="btn btn-primary btn-sm" style="width:auto;" onclick="saveStockIn()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Out Modal -->
+<div class="modal-backdrop" id="modal-stockout">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="stockout-modal-title">Record Usage</h3>
+      <button class="modal-close" onclick="closeModal('stockout')">✕</button>
+    </div>
+    <input type="hidden" id="stockout-edit-id">
+    <div class="form-group">
+      <label>Product</label>
+      <select id="stockout-product" onchange="fetchBalance()" style="width:100%;padding:.7rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Outfit',sans-serif;font-size:.95rem;background:var(--surface);color:var(--ink);outline:none;">
+        <option value="">Select product...</option>
+      </select>
+    </div>
+
+    <!-- Live balance display -->
+    <div id="balance-box" style="display:none;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.75rem 1rem;margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;">
+        <div>
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:.2rem;">Available Balance</div>
+          <div id="balance-value" style="font-family:'DM Mono',monospace;font-size:1.3rem;font-weight:500;color:var(--green);">— kg</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:.2rem;">Total Bought</div>
+          <div id="balance-in" style="font-family:'DM Mono',monospace;font-size:.9rem;color:var(--ink2);">— kg</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin-bottom:.2rem;">Total Used</div>
+          <div id="balance-out" style="font-family:'DM Mono',monospace;font-size:.9rem;color:var(--ink2);">— kg</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Date</label>
+      <input type="date" id="stockout-date">
+    </div>
+    <div class="form-group">
+      <label>Quantity Used (kg)</label>
+      <input type="number" id="stockout-qty" placeholder="0" min="0" step="0.01" oninput="checkQtyVsBalance()">
+    </div>
+    <!-- Inline warning if qty exceeds balance -->
+    <div id="qty-warning" style="display:none;background:var(--red-light);color:var(--red);border:1px solid #f0c4bb;border-radius:var(--radius-sm);padding:.6rem 1rem;font-size:.83rem;margin-bottom:1rem;"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('stockout')">Cancel</button>
+      <button class="btn btn-primary btn-sm" style="width:auto;" id="stockout-save-btn" onclick="saveStockOut()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ══ CONFIG ══
+const API = 'http://localhost:3000/api';
+let token = localStorage.getItem('sa_token') || '';
+let currentUser = JSON.parse(localStorage.getItem('sa_user') || '{}');
+let productsCache = [];
+
+// ══ INIT ══
+window.onload = () => {
+  if (token) showApp();
+  else showAuth();
+
+  // Set default dates for report
+  const today = new Date();
+  const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+  document.getElementById('rep-from').value = firstDay.toISOString().split('T')[0];
+  document.getElementById('rep-to').value = today.toISOString().split('T')[0];
+
+  // Set today as default for stock forms
+  const todayStr = today.toISOString().split('T')[0];
+  document.getElementById('stockin-date').value = todayStr;
+  document.getElementById('stockout-date').value = todayStr;
+};
+
+// ══ AUTH ══
+function showAuth() {
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('visible');
+}
+
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  // Set user info
+  const name = currentUser.full_name || 'User';
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-avatar').textContent = name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  loadDashboard();
+}
+
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('login-form').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab==='register' ? 'block' : 'none';
+  hideAlert();
+}
+
+function showAlert(msg, type='error') {
+  const el = document.getElementById('auth-alert');
+  el.textContent = msg;
+  el.className = `alert show alert-${type}`;
+}
+function hideAlert() {
+  document.getElementById('auth-alert').classList.remove('show');
+}
+
+async function login() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) return showAlert('Please fill in all fields.');
+  document.getElementById('login-btn-text').innerHTML = '<span class="loading"></span>';
+  try {
+    const res = await fetch(`${API}/auth/login`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password})});
+    const data = await res.json();
+    if (!data.success) return showAlert(data.message);
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('sa_token', token);
+    localStorage.setItem('sa_user', JSON.stringify(currentUser));
+    showApp();
+  } catch(e) {
+    showAlert('Cannot connect to server. Make sure Node.js is running.');
+  } finally {
+    document.getElementById('login-btn-text').textContent = 'Sign In';
+  }
+}
+
+async function register() {
+  const full_name = document.getElementById('reg-fullname').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  if (!full_name || !username || !password) return showAlert('Please fill in all fields.');
+  document.getElementById('reg-btn-text').innerHTML = '<span class="loading"></span>';
+  try {
+    const res = await fetch(`${API}/auth/register`, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,password,full_name})});
+    const data = await res.json();
+    if (!data.success) return showAlert(data.message);
+    showAlert('Account created! You can now sign in.', 'success');
+    switchAuthTab('login');
+    document.getElementById('login-username').value = username;
+  } catch(e) {
+    showAlert('Cannot connect to server.');
+  } finally {
+    document.getElementById('reg-btn-text').textContent = 'Create Account';
+  }
+}
+
+function logout() {
+  token = '';
+  currentUser = {};
+  localStorage.removeItem('sa_token');
+  localStorage.removeItem('sa_user');
+  showAuth();
+}
+
+// ══ NAVIGATION ══
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById(`page-${page}`).classList.add('active');
+  if(page==='dashboard') loadDashboard();
+  if(page==='products') loadProducts();
+  if(page==='stockin') loadStockIn();
+  if(page==='stockout') loadStockOut();
+}
+
+// ══ API HELPER ══
+async function api(path, method='GET', body=null) {
+  const opts = {method, headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`}};
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(`${API}${path}`, opts);
+  const data = await res.json();
+  if(res.status===401) { logout(); return null; }
+  return data;
+}
+
+// ══ TOAST ══
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show toast-${type}`;
+  setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ══ DASHBOARD ══
+async function loadDashboard() {
+  const [prods, ins, outs] = await Promise.all([
+    api('/products'), api('/stock-in'), api('/stock-out')
+  ]);
+  if(!prods) return;
+
+  document.getElementById('stat-products').textContent = prods.data?.length || 0;
+  document.getElementById('stat-stockin').textContent = ins.data?.length || 0;
+  document.getElementById('stat-stockout').textContent = outs.data?.length || 0;
+
+  // This month spent
+  const now = new Date();
+  const from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+  const to = now.toISOString().split('T')[0];
+  const rep = await api(`/reports/stock-status?from=${from}&to=${to}`);
+  if(rep) {
+    const spent = parseFloat(rep.total_amount_spent||0);
+    document.getElementById('stat-spent').textContent = spent.toLocaleString() + ' RWF';
+    document.getElementById('stat-month').textContent = now.toLocaleString('default',{month:'long',year:'numeric'});
+  }
+
+  // Recent transactions
+  const allIns  = (ins.data||[]).map(r=>({...r,_type:'in'}));
+  const allOuts = (outs.data||[]).map(r=>({...r,_type:'out'}));
+  const recent = [...allIns,...allOuts].sort((a,b)=>new Date(b.Date)-new Date(a.Date)).slice(0,8);
+  const tbody = document.getElementById('recent-tbody');
+  if(!recent.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><p>No records yet</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recent.map(r=>`
+    <tr>
+      <td>${r.Product_Name}</td>
+      <td><span class="badge ${r._type==='in'?'badge-green':'badge-gold'}">${r._type==='in'?'Stock In':'Stock Out'}</span></td>
+      <td>${fmtDate(r.Date)}</td>
+      <td class="mono">${r.Quantity} kg</td>
+      <td class="mono">${r.Total_Price ? Number(r.Total_Price).toLocaleString()+' RWF' : '—'}</td>
+    </tr>`).join('');
+}
+
+// ══ PRODUCTS ══
+async function loadProducts() {
+  const data = await api('/products');
+  if(!data) return;
+  productsCache = data.data || [];
+  const tbody = document.getElementById('products-tbody');
+  if(!productsCache.length) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/></svg><p>No products yet. Add your first product.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = productsCache.map(p=>`
+    <tr>
+      <td class="mono">${p.ProductId}</td>
+      <td><strong>${p.Product_Name}</strong></td>
+      <td>${fmtDate(p.created_at)}</td>
+      <td>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-success btn-sm" onclick="editProduct(${p.ProductId},'${escHtml(p.Product_Name)}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.ProductId})">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+  populateProductDropdowns();
+}
+
+function openModal(type) {
+  if(type==='product') {
+    document.getElementById('product-modal-title').textContent = 'Add Product';
+    document.getElementById('product-edit-id').value = '';
+    document.getElementById('product-name-input').value = '';
+  }
+  if(type==='stockin') {
+    document.getElementById('stockin-modal-title').textContent = 'Record Purchase';
+    document.getElementById('stockin-edit-id').value = '';
+    document.getElementById('stockin-qty').value = '';
+    document.getElementById('stockin-price').value = '';
+    document.getElementById('stockin-total').value = '';
+    populateProductDropdowns();
+  }
+  if(type==='stockout') {
+    document.getElementById('stockout-modal-title').textContent = 'Record Usage';
+    document.getElementById('stockout-edit-id').value = '';
+    document.getElementById('stockout-qty').value = '';
+    document.getElementById('balance-box').style.display = 'none';
+    document.getElementById('qty-warning').style.display = 'none';
+    document.getElementById('stockout-save-btn').disabled = false;
+    document.getElementById('stockout-save-btn').style.opacity = '1';
+    populateProductDropdowns();
+  }
+  document.getElementById(`modal-${type}`).classList.add('open');
+}
+function closeModal(type) { document.getElementById(`modal-${type}`).classList.remove('open'); }
+
+function editProduct(id, name) {
+  document.getElementById('product-modal-title').textContent = 'Edit Product';
+  document.getElementById('product-edit-id').value = id;
+  document.getElementById('product-name-input').value = name;
+  document.getElementById('modal-product').classList.add('open');
+}
+
+async function saveProduct() {
+  const id   = document.getElementById('product-edit-id').value;
+  const name = document.getElementById('product-name-input').value.trim();
+  if(!name) return toast('Product name is required.','error');
+  const data = id
+    ? await api(`/products/${id}`,'PUT',{Product_Name:name})
+    : await api('/products','POST',{Product_Name:name});
+  if(data?.success) { closeModal('product'); toast(id?'Product updated.':'Product added.'); loadProducts(); }
+  else toast(data?.message||'Error','error');
+}
+
+async function deleteProduct(id) {
+  if(!confirm('Delete this product? This cannot be undone.')) return;
+  const data = await api(`/products/${id}`,'DELETE');
+  if(data?.success) { toast('Product deleted.'); loadProducts(); }
+  else toast(data?.message||'Cannot delete — product has stock records.','error');
+}
+
+// ══ STOCK IN ══
+async function loadStockIn() {
+  await ensureProducts();
+  const data = await api('/stock-in');
+  if(!data) return;
+  const rows = data.data || [];
+  const tbody = document.getElementById('stockin-tbody');
+  if(!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/></svg><p>No purchases recorded yet.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const qty       = parseFloat(r.Quantity);
+    const remaining = parseFloat(r.remaining_qty);
+    const used      = parseFloat((qty - remaining).toFixed(2));
+    const pct       = qty > 0 ? Math.round((remaining / qty) * 100) : 0;
+
+    // colour the remaining cell based on how full it is
+    let remColor = 'var(--green)';
+    if (pct === 0)       remColor = 'var(--red)';
+    else if (pct < 30)   remColor = 'var(--gold)';
+
+    return `
+    <tr>
+      <td class="mono">${r.id}</td>
+      <td>${r.Product_Name}</td>
+      <td>${fmtDate(r.Date)}</td>
+      <td class="mono">${qty} kg</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:.5rem;">
+          <span class="mono" style="color:${remColor};font-weight:600;">${remaining} kg</span>
+          <div style="flex:1;min-width:60px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+            <div style="height:100%;width:${pct}%;background:${remColor};border-radius:3px;transition:width .4s;"></div>
+          </div>
+          <span style="font-size:.7rem;color:var(--ink3);">${pct}%</span>
+        </div>
+      </td>
+      <td class="mono" style="color:var(--ink3);">${used} kg</td>
+      <td class="mono">${Number(r.Unit_Price).toLocaleString()} RWF</td>
+      <td class="mono"><strong>${Number(r.Total_Price).toLocaleString()} RWF</strong></td>
+      <td>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-success btn-sm" onclick="editStockIn(${r.id},${r.ProductId},'${r.Date}',${qty},${r.Unit_Price},${remaining})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStockIn(${r.id},${used})">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function editStockIn(id, productId, date, qty, price, remaining) {
+  document.getElementById('stockin-modal-title').textContent = 'Edit Purchase';
+  document.getElementById('stockin-edit-id').value = id;
+  document.getElementById('stockin-product').value = productId;
+  document.getElementById('stockin-date').value = date.split('T')[0];
+  document.getElementById('stockin-qty').value = qty;
+  document.getElementById('stockin-price').value = price;
+  calcTotal();
+
+  // Show consumed-amount warning inside modal
+  const used = parseFloat((qty - remaining).toFixed(2));
+  const hintEl = document.getElementById('stockin-used-hint');
+  if (hintEl) {
+    if (used > 0) {
+      hintEl.textContent = `⚠ ${used} kg already consumed from this batch. Minimum quantity allowed: ${used} kg.`;
+      hintEl.style.display = 'block';
+    } else {
+      hintEl.style.display = 'none';
+    }
+  }
+  document.getElementById('modal-stockin').classList.add('open');
+}
+
+function calcTotal() {
+  const qty   = parseFloat(document.getElementById('stockin-qty').value) || 0;
+  const price = parseFloat(document.getElementById('stockin-price').value) || 0;
+  document.getElementById('stockin-total').value = (qty * price).toLocaleString() + ' RWF';
+}
+
+async function saveStockIn() {
+  const id         = document.getElementById('stockin-edit-id').value;
+  const Product_Id = document.getElementById('stockin-product').value;
+  const Date_      = document.getElementById('stockin-date').value;
+  const Quantity   = document.getElementById('stockin-qty').value;
+  const Unit_Price = document.getElementById('stockin-price').value;
+  if (!Product_Id || !Date_ || !Quantity || !Unit_Price) return toast('All fields are required.', 'error');
+  const body = { Product_Id: parseInt(Product_Id), Date: Date_, Quantity: parseFloat(Quantity), Unit_Price: parseFloat(Unit_Price) };
+  const data = id ? await api(`/stock-in/${id}`, 'PUT', body) : await api('/stock-in', 'POST', body);
+  if (data?.success) {
+    closeModal('stockin');
+    toast(id ? 'Purchase updated.' : `Stock added: ${Quantity} kg now available.`);
+    loadStockIn();
+  } else {
+    toast(data?.message || 'Error', 'error');
+  }
+}
+
+async function deleteStockIn(id, used) {
+  // Pre-flight check: block if already consumed
+  if (used > 0) {
+    return toast(`Cannot delete — ${used} kg already consumed from this batch. Delete the related stock-out records first.`, 'error');
+  }
+  if (!confirm('Delete this stock-in record?')) return;
+  const data = await api(`/stock-in/${id}`, 'DELETE');
+  if (data?.success) { toast('Record deleted.'); loadStockIn(); }
+  else toast(data?.message || 'Error', 'error');
+}
+
+// ══ STOCK OUT ══
+async function loadStockOut() {
+  await ensureProducts();
+  const data = await api('/stock-out');
+  if (!data) return;
+  const rows = data.data || [];
+  const tbody = document.getElementById('stockout-tbody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><svg viewBox="0 0 24 24"><polyline points="8 7 12 3 16 7"/><line x1="12" y1="21" x2="12" y2="3"/></svg><p>No usage recorded yet.</p></div></td></tr>`;
+    return;
+  }
+
+  // Fetch balance per product to show "balance after" column
+  const balanceMap = {};
+  const uniqueProducts = [...new Set(rows.map(r => r.ProductId))];
+  await Promise.all(uniqueProducts.map(async pid => {
+    const b = await api(`/stock-out/balance/${pid}`);
+    if (b?.success) balanceMap[pid] = b.balance;
+  }));
+
+  tbody.innerHTML = rows.map(r => {
+    const bal = balanceMap[r.ProductId];
+    const balDisplay = bal !== undefined
+      ? `<span class="mono" style="color:${bal > 0 ? 'var(--green)' : 'var(--red)'};">${bal} kg</span>`
+      : '—';
+    return `
+    <tr>
+      <td class="mono">${r.id}</td>
+      <td>${r.Product_Name}</td>
+      <td>${fmtDate(r.Date)}</td>
+      <td class="mono">${r.Quantity} kg</td>
+      <td>${balDisplay}</td>
+      <td>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-success btn-sm" onclick="editStockOut(${r.id},${r.ProductId},'${r.Date}',${r.Quantity})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStockOut(${r.id},${r.Quantity},'${r.Product_Name}')">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+async function fetchBalance() {
+  const productId = document.getElementById('stockout-product').value;
+  const box = document.getElementById('balance-box');
+  if (!productId) { box.style.display = 'none'; return; }
+
+  box.style.display = 'block';
+  document.getElementById('balance-value').textContent = '…';
+
+  const data = await api(`/stock-out/balance/${productId}`);
+  if (!data?.success) { box.style.display = 'none'; return; }
+
+  const bal = data.balance;
+  const balEl = document.getElementById('balance-value');
+  balEl.textContent = `${bal} kg`;
+  balEl.style.color = bal > 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('balance-in').textContent  = `${data.total_in} kg`;
+  document.getElementById('balance-out').textContent = `${data.total_used} kg`;
+  checkQtyVsBalance();
+}
+
+function checkQtyVsBalance() {
+  const qty     = parseFloat(document.getElementById('stockout-qty').value) || 0;
+  const balText = document.getElementById('balance-value').textContent;
+  const bal     = parseFloat(balText) || 0;
+  const warn    = document.getElementById('qty-warning');
+  const btn     = document.getElementById('stockout-save-btn');
+
+  if (qty > 0 && bal >= 0 && qty > bal) {
+    warn.textContent = `⚠ You entered ${qty} kg but only ${bal} kg is available. Please reduce the quantity.`;
+    warn.style.display = 'block';
+    btn.disabled = true;
+    btn.style.opacity = '.5';
+  } else {
+    warn.style.display = 'none';
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }
+}
+
+async function editStockOut(id, productId, date, qty) {
+  document.getElementById('stockout-modal-title').textContent = 'Edit Usage';
+  document.getElementById('stockout-edit-id').value = id;
+  document.getElementById('stockout-product').value = productId;
+  document.getElementById('stockout-date').value = date.split('T')[0];
+  document.getElementById('stockout-qty').value = qty;
+  document.getElementById('modal-stockout').classList.add('open');
+  await fetchBalance();
+}
+
+async function saveStockOut() {
+  const id         = document.getElementById('stockout-edit-id').value;
+  const Product_Id = document.getElementById('stockout-product').value;
+  const Date_      = document.getElementById('stockout-date').value;
+  const Quantity   = document.getElementById('stockout-qty').value;
+  if (!Product_Id || !Date_ || !Quantity) return toast('All fields are required.', 'error');
+
+  const body = { Product_Id: parseInt(Product_Id), Date: Date_, Quantity: parseFloat(Quantity) };
+  const data = id ? await api(`/stock-out/${id}`, 'PUT', body) : await api('/stock-out', 'POST', body);
+
+  if (data?.success) {
+    closeModal('stockout');
+    const msg = id
+      ? `Usage updated. Remaining balance: ${data.remaining_balance} kg`
+      : `${Quantity} kg recorded as used. Remaining balance: ${data.remaining_balance} kg`;
+    toast(msg);
+    loadStockOut();
+    // Refresh stock-in table too since remaining_qty changed
+    if (document.getElementById('page-stockin').classList.contains('active')) loadStockIn();
+  } else {
+    toast(data?.message || 'Error', 'error');
+  }
+}
+
+async function deleteStockOut(id, qty, productName) {
+  if (!confirm(`Delete this stock-out record?\n\n${qty} kg will be restored back to "${productName}" stock.`)) return;
+  const data = await api(`/stock-out/${id}`, 'DELETE');
+  if (data?.success) {
+    toast(`Deleted. ${data.qty_restored} kg restored back to stock.`);
+    loadStockOut();
+    if (document.getElementById('page-stockin').classList.contains('active')) loadStockIn();
+  } else {
+    toast(data?.message || 'Error', 'error');
+  }
+}
+
+// ══ REPORTS ══
+async function generateReport() {
+  const from = document.getElementById('rep-from').value;
+  const to   = document.getElementById('rep-to').value;
+  if(!from||!to) return toast('Please select both dates.','error');
+  const data = await api(`/reports/stock-status?from=${from}&to=${to}`);
+  if(!data?.success) return toast(data?.message||'Error generating report.','error');
+
+  document.getElementById('rep-period').textContent = `${fmtDate(from)} → ${fmtDate(to)}`;
+  document.getElementById('rep-total').textContent = Number(data.total_amount_spent).toLocaleString() + ' RWF';
+  document.getElementById('report-summary').style.display = 'grid';
+  document.getElementById('report-table-wrap').style.display = 'block';
+
+  const rows = data.data || [];
+  document.getElementById('report-tbody').innerHTML = rows.map(r=>{
+    const balance = parseFloat(r.balance_qty);
+    const badge = balance > 0 ? 'badge-green' : balance === 0 ? 'badge-gold' : 'badge-red';
+    const label = balance > 0 ? 'Available' : balance === 0 ? 'Empty' : 'Deficit';
+    return `<tr>
+      <td><strong>${r.Product_Name}</strong></td>
+      <td class="mono">${parseFloat(r.total_in_qty).toFixed(2)} kg</td>
+      <td class="mono">${Number(r.total_in_amount).toLocaleString()} RWF</td>
+      <td class="mono">${parseFloat(r.total_out_qty).toFixed(2)} kg</td>
+      <td class="mono"><strong>${balance.toFixed(2)} kg</strong></td>
+      <td><span class="badge ${badge}">${label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ══ HELPERS ══
+async function ensureProducts() {
+  if(!productsCache.length) {
+    const data = await api('/products');
+    productsCache = data?.data || [];
+  }
+}
+
+function populateProductDropdowns() {
+  const opts = productsCache.map(p=>`<option value="${p.ProductId}">${p.Product_Name}</option>`).join('');
+  ['stockin-product','stockout-product'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = '<option value="">Select product...</option>' + opts;
+  });
+}
+
+function fmtDate(d) {
+  if(!d) return '—';
+  return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function escHtml(s) { return s.replace(/'/g,"\\'"); }
+
+// Close modal on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(el=>{
+  el.addEventListener('click', e=>{ if(e.target===el) el.classList.remove('open'); });
+});
+
+// Enter key on login
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter') {
+    if(!document.getElementById('auth-screen').style.display||document.getElementById('auth-screen').style.display==='flex')
+      login();
+  }
+});
+</script>
+</body>
+</html>

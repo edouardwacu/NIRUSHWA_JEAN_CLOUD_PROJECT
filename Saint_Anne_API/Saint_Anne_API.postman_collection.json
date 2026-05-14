@@ -1,0 +1,277 @@
+{
+  "info": {
+    "name": "Saint Anne Stock API",
+    "description": "Ecole Primaire Sainte Anne – Stock Management REST API\n\n**Setup:**\n1. Import this collection\n2. Set the `baseUrl` variable to `http://localhost:3000`\n3. Run **Register** or **Login** — the token is saved automatically to the `token` variable\n4. All protected requests use `{{token}}` automatically",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token",   "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"chief\",\n  \"password\": \"Admin@1234\",\n  \"full_name\": \"Stock Chief\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) {",
+                  "  pm.collectionVariables.set('token', json.token);",
+                  "  console.log('✅ Token saved');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"chief\",\n  \"password\": \"Admin@1234\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/products/1", "host": ["{{baseUrl}}"], "path": ["api","products","1"] }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/products", "host": ["{{baseUrl}}"], "path": ["api","products"] },
+            "body": { "mode": "raw", "raw": "{\n  \"Product_Name\": \"Cooking Oil\"\n}" }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/products/6", "host": ["{{baseUrl}}"], "path": ["api","products","6"] },
+            "body": { "mode": "raw", "raw": "{\n  \"Product_Name\": \"Sunflower Oil\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/products/6", "host": ["{{baseUrl}}"], "path": ["api","products","6"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📥 Stock-In (Bought)",
+      "item": [
+        {
+          "name": "Get All Stock-In",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/stock-in", "host": ["{{baseUrl}}"], "path": ["api","stock-in"] }
+          }
+        },
+        {
+          "name": "Get Stock-In by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/stock-in/1", "host": ["{{baseUrl}}"], "path": ["api","stock-in","1"] }
+          }
+        },
+        {
+          "name": "Record Stock-In",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/stock-in", "host": ["{{baseUrl}}"], "path": ["api","stock-in"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Product_Id\": 1,\n  \"Date\": \"2025-01-13\",\n  \"Quantity\": 50,\n  \"Unit_Price\": 200\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Stock-In",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/stock-in/1", "host": ["{{baseUrl}}"], "path": ["api","stock-in","1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Product_Id\": 1,\n  \"Date\": \"2025-01-13\",\n  \"Quantity\": 60,\n  \"Unit_Price\": 200\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Stock-In",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/stock-in/1", "host": ["{{baseUrl}}"], "path": ["api","stock-in","1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📤 Stock-Out (Used)",
+      "item": [
+        {
+          "name": "Get All Stock-Out",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/stock-out", "host": ["{{baseUrl}}"], "path": ["api","stock-out"] }
+          }
+        },
+        {
+          "name": "Get Stock-Out by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/stock-out/1", "host": ["{{baseUrl}}"], "path": ["api","stock-out","1"] }
+          }
+        },
+        {
+          "name": "Record Stock-Out",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/stock-out", "host": ["{{baseUrl}}"], "path": ["api","stock-out"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Product_Id\": 1,\n  \"Date\": \"2025-01-14\",\n  \"Quantity\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Stock-Out",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type",  "value": "application/json" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/stock-out/1", "host": ["{{baseUrl}}"], "path": ["api","stock-out","1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Product_Id\": 1,\n  \"Date\": \"2025-01-14\",\n  \"Quantity\": 12\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Stock-Out",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/stock-out/1", "host": ["{{baseUrl}}"], "path": ["api","stock-out","1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📊 Reports",
+      "item": [
+        {
+          "name": "Stock Status (Date Range)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/stock-status?from=2025-01-01&to=2025-01-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","reports","stock-status"],
+              "query": [
+                { "key": "from", "value": "2025-01-01" },
+                { "key": "to",   "value": "2025-01-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daily Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/daily?date=2025-01-14",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","reports","daily"],
+              "query": [{ "key": "date", "value": "2025-01-14" }]
+            }
+          }
+        },
+        {
+          "name": "All Transactions (Date Range)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/reports/transactions?from=2025-01-01&to=2025-01-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","reports","transactions"],
+              "query": [
+                { "key": "from", "value": "2025-01-01" },
+                { "key": "to",   "value": "2025-01-31" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
